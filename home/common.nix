@@ -21,7 +21,7 @@ in
 
   home.username = "pguin";
   home.homeDirectory = lib.mkDefault "/home/${config.home.username}";
-  home.stateVersion = "24.05";
+  home.stateVersion = "26.05";
 
   home.packages = [ zenBeta ];
 

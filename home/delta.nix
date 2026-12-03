@@ -7,6 +7,6 @@
     ./packages/studio.nix
   ];
 
-  home.packages = [ pkgs.nvtopPackages.nvidia ];
+  home.packages = [ pkgs.nvtop ];
   home.sessionVariables.LIBVA_DRIVER_NAME = "nvidia";
 }
