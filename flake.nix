@@ -35,9 +35,11 @@
 
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
 
-    smkb.url = "github:pguin-sudo/smkb";
+    meshcore-open.url = "github:HDDen/meshcore-open";
 
     incy-nix.url = "github:pguin-sudo/incy-nix";
+
+    smkb.url = "github:pguin-sudo/smkb";
   };
 
   outputs =

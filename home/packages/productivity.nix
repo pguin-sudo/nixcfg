@@ -13,5 +13,8 @@
 
     onlyoffice-desktopeditors
     obs-studio
+
+    # Meshcore
+    (callPackage ../../pkgs/mco-advanced { })
   ];
 }
