@@ -24,6 +24,9 @@
     window_padding_width 25
     background_opacity 0.3
     hide_window_decorations yes
+    confirm_os_window_close 0
+    enable_audio_bell no
+    remember_window_size no
 
     # Fonts
     font_family CaskaydiaCove Nerd Font Mono

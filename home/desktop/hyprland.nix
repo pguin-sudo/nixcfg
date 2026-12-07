@@ -127,7 +127,6 @@ in
 
         dwindle = {
           preserve_split = true;
-          special_scale_factor = 0.8;
         };
 
         misc = {
@@ -437,6 +436,12 @@ in
         XF86MonBrightnessUp = "brightness-up";
         XF86MonBrightnessDown = "brightness-down";
         XF86AudioMicMute = "mic-mute";
+      };
+
+      workspace_rule = {
+        workspace = "s[true]";
+        gaps_in = 6;
+        gaps_out = 10;
       };
 
       window_rule = [
