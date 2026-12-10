@@ -135,14 +135,14 @@
 
   system.stateVersion = "24.05"; # Did you read the comment?
 
-  # Login/greeter -- https://docs.noctalia.dev/v5/greeter/
   services.displayManager = {
-    defaultSession = "hyprland";
+    #defaultSession = "hyprland";
+    defaultSession = "umbriel";
     noctalia-greeter.enable = true;
   };
-  programs.hyprland.enable = true;
-  # greetd (the login manager noctalia-greeter drives) picks this up
-  # automatically for its PAM service.
+  programs.umbriel.enable = true;
+  #programs.hyprland.enable = true;
+
   services.gnome.gnome-keyring.enable = true;
 
   programs.appimage = {

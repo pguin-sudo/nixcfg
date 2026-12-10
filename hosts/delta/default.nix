@@ -13,8 +13,6 @@
   hardware.i2c.enable = true;
   boot.kernelModules = [ "i2c-piix4" ];
 
-  # Power button handled by Hyprland (see home/desktop/hyprland.nix),
-  # not logind directly.
   services.logind.settings.Login.HandlePowerKey = "ignore";
 
   # RGB off while suspended, back to the noctalia-derived color on resume

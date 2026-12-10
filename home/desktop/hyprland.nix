@@ -14,8 +14,8 @@ let
   explorer = "yazi";
   browser = lib.escapeShellArg (config.home.sessionVariables.BROWSER or "firefox");
   top = "btop";
-  editor = "nvim";
   ide = "zeditor";
+  scriptsDir = lib.escapeShellArg "${config.xdg.configHome}/hypr/scripts";
 
   bind = keys: dispatcher: flags: {
     _args = [
@@ -50,22 +50,16 @@ in
   wayland.windowManager.hyprland = {
     enable = true;
     configType = "lua";
+
+    portalPackage = null;
     systemd.enable = true;
     xwayland.enable = true;
 
-    # Register named curves before the animations that use them.
-    importantPrefixes = [
-      "$"
-      "bezier"
-      "curve"
-      "name"
-      "output"
-    ];
+    importantPrefixes = [ "curve" ];
 
     settings = {
       config = {
         xwayland.force_zero_scaling = true;
-        cursor.no_hardware_cursors = 1;
 
         input = {
           kb_layout = "us,ru";
@@ -135,30 +129,10 @@ in
           animate_manual_resizes = true;
           animate_mouse_windowdragging = true;
           enable_swallow = true;
+          swallow_regex = "^kitty$";
           focus_on_activate = true;
         };
       };
-
-      env =
-        lib.mapAttrsToList
-          (name: value: {
-            _args = [
-              name
-              value
-            ];
-          })
-          {
-            XCURSOR_THEME = "Bibata-Modern-Ice";
-            XCURSOR_SIZE = "24";
-            NIXOS_OZONE_WL = "1";
-            GTK_THEME = "Nightfox-Dark";
-            QT_AUTO_SCREEN_SCALE_FACTOR = "1";
-            ELECTRON_EXTRA_FLAGS = "--force-device-scale-factor=1";
-            QT_QPA_PLATFORMTHEME = "qt6ct";
-            QT_QPA_PLATFORMTHEME_QT6 = "qt6ct";
-            EDITOR = editor;
-            VISUAL = ide;
-          };
 
       curve =
         lib.mapAttrsToList
@@ -348,7 +322,7 @@ in
 
       bind = [
         # Power and session
-        (super "SHIFT + Delete" (exec "systemctl suspend") { })
+        (super "SHIFT + Delete" lockAndSuspend { })
         (super "Delete" (exec "shutdown now") { })
         (super "CTRL + Delete" (exec "reboot") { })
         (super "SHIFT + Q" "hl.dsp.exit()" { })
@@ -356,9 +330,10 @@ in
         (bind "switch:on:Lid Switch" lockAndSuspend locked)
 
         # Windows
-        (super "F1" (exec ''"$HOME/.config/hypr/scripts/keybind.sh"'') { })
+        (super "F1" (exec "bash ${scriptsDir}/keybind.sh") { })
         (super "Q" "hl.dsp.window.close()" { })
-        (super "F" "hl.dsp.window.fullscreen()" { })
+        (super "F" ''hl.dsp.window.fullscreen({ mode = "fullscreen" })'' { })
+        (super "SHIFT + F" ''hl.dsp.window.fullscreen({ mode = "maximized" })'' { })
         (super "W" ''hl.dsp.window.float({ action = "toggle" })'' { })
         (super "SHIFT + P" "hl.dsp.window.pin()" { })
         (bind "ALT + Tab" "hl.dsp.window.cycle_next()" { })
@@ -391,10 +366,10 @@ in
         (super "SHIFT + B" (exec "${browser} -P I2P") { })
         (super "E" (exec "${terminal} -e ${explorer}") { })
         (super "Z" (exec ide) { })
-        (super "N" (exec ''${terminal} -e zsh -ic "notepad; exit"'') { })
-        (super "U" (exec ''bash "$HOME/.config/hypr/scripts/rgb_sync.sh"'') { })
-        (super "SHIFT + code:201" (exec ''bash "$HOME/.config/hypr/scripts/random-sound.sh"'') { })
-        (bind "CTRL + SHIFT + Escape" (exec "${terminal} ${top}") { })
+        (super "N" (exec ''${terminal} -e zsh -ic "notepad"'') { })
+        (super "U" (exec "bash ${scriptsDir}/rgb_sync.sh") { })
+        (super "SHIFT + code:201" (exec "bash ${scriptsDir}/random-sound.sh") { })
+        (bind "CTRL + SHIFT + Escape" (exec "${terminal} -e ${top}") { })
         (bind "code:156" (exec ''${terminal} -e zsh -ic "rebuild"'') { })
       ]
       ++ lib.concatLists (
@@ -425,18 +400,23 @@ in
           ]
         ) 10
       )
-      ++ lib.mapAttrsToList (key: command: bind key (exec "noctalia msg ${command}") repeating) {
+      # Discrete actions must not repeat; volume and brightness may repeat.
+      ++ lib.mapAttrsToList (key: command: bind key (exec "noctalia msg ${command}") locked) {
         XF86AudioPlay = "media toggle";
         XF86AudioPause = "media toggle";
         XF86AudioNext = "media next";
         XF86AudioPrev = "media previous";
         XF86AudioMute = "volume-mute";
-        XF86AudioLowerVolume = "volume-down 2";
-        XF86AudioRaiseVolume = "volume-up 2";
-        XF86MonBrightnessUp = "brightness-up";
-        XF86MonBrightnessDown = "brightness-down";
         XF86AudioMicMute = "mic-mute";
-      };
+      }
+      ++
+        lib.mapAttrsToList (key: command: bind key (exec "noctalia msg ${command}") (locked // repeating))
+          {
+            XF86AudioLowerVolume = "volume-down 2";
+            XF86AudioRaiseVolume = "volume-up 2";
+            XF86MonBrightnessUp = "brightness-up";
+            XF86MonBrightnessDown = "brightness-down";
+          };
 
       workspace_rule = {
         workspace = "s[true]";
@@ -479,40 +459,33 @@ in
             270
           ];
           move = [
-            "monitor_w*0.75"
+            "monitor_w-window_w-20"
             "monitor_h*0.10"
           ];
         }
         {
-          match.class = "^zen-beta$";
-          opacity = "0.90 0.90";
+          match.class = "^(zen|zen-beta)$";
+          opacity = "0.90 override 0.90 override 1.0 override";
         }
       ];
 
       layer_rule = {
-        match.namespace = "^noctalia-bar-.+$";
+        match.namespace = "^noctalia-bar(-.*)?$";
         blur = true;
         ignore_alpha = 0.2;
       };
     };
 
     extraConfig = ''
-      -- Apply runtime files after Home Manager's monitor and theme defaults.
-      require("monitors")
-      require("workspaces")
-
-      local theme = require("noctalia")
-      if type(theme) == "table" and type(theme.apply_theme) == "function" then
-        theme.apply_theme()
-      end
-
       hl.bind(${toLua "${mainMod} + R"}, function()
         local monitor = hl.get_active_monitor()
         if not monitor then
           return
         end
 
-        local transform = (monitor.transform + 1) % 4
+        -- Transforms 4–7 are reflected versions of transforms 0–3.
+        local old_transform = monitor.transform
+        local transform = (old_transform + 1) % 4 + (old_transform >= 4 and 4 or 0)
         hl.monitor({
           output = monitor.name,
           mode = ("%dx%d@%.3f"):format(monitor.width, monitor.height, monitor.refresh_rate),
@@ -521,24 +494,45 @@ in
           transform = transform,
         })
         hl.notification.create({
-          text = ("%s: %d°"):format(monitor.name, transform * 90),
-          duration = 2000,
+          text = ("%s: %d°"):format(monitor.name, (transform % 4) * 90),
+          timeout = 2000,
           icon = "info",
         })
       end)
+
+      -- Optional runtime files. Do not mask errors in files that exist.
+      local function optional_module(name)
+        local path = ${toLua "${config.xdg.configHome}/hypr/"} .. name .. ".lua"
+        local file = io.open(path, "r")
+        if not file then
+          return nil
+        end
+        file:close()
+        return require(name)
+      end
+
+      optional_module("monitors")
+      optional_module("workspaces")
+
+      local theme = optional_module("noctalia")
+      if type(theme) == "table" and type(theme.apply_theme) == "function" then
+        theme.apply_theme()
+      end
     '';
   };
 
-  home.activation.hyprlandLuaStubs =
-    lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ]
-      ''
-        hyprland_config_dir=${lib.escapeShellArg "${config.xdg.configHome}/hypr"}
-        run mkdir -p "$hyprland_config_dir"
-        for file in monitors.lua workspaces.lua noctalia.lua; do
-          path="$hyprland_config_dir/$file"
-          [ -e "$path" ] || run touch "$path"
-        done
-      '';
-
-  home.packages = [ pkgs.bibata-cursors ];
+  xdg.portal = {
+    extraPortals = [ pkgs.xdg-desktop-portal-hyprland ];
+    config.hyprland = {
+      default = [
+        "hyprland"
+        "gtk"
+      ];
+      "org.freedesktop.impl.portal.FileChooser" = [
+        "termfilechooser"
+        "hyprland"
+        "gtk"
+      ];
+    };
+  };
 }

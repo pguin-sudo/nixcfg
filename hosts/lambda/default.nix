@@ -8,7 +8,6 @@
 
   networking.hostName = "lambda";
 
-  # Power/lid button handled by Hyprland (see home/lambda.nix), not logind directly.
   services.logind.settings.Login = {
     HandlePowerKey = "ignore";
     HandleLidSwitch = "ignore";
