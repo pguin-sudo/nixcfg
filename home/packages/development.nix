@@ -25,7 +25,6 @@
     # Tools
     docker-compose
     openssl
-    pgadmin4-desktopmode
     gnumake
     insomnia
 

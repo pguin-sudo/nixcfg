@@ -119,6 +119,8 @@ in
       };
     };
 
+    output."HDMI-A-1".workspaces = "global";
+
     layout = {
       mode = "dwindle";
       gap = 6;
@@ -136,16 +138,18 @@ in
       prefer_no_csd = true;
       border_width = 2;
       corner_radius = 8;
-      opaque_fullscreen = true;
+      opaque_fullscreen = false;
+
       shadow = {
         enabled = true;
         softness = 60;
         offset_x = 1;
         offset_y = 2;
       };
+
       blur = {
         enabled = true;
-        # BE CAREFUL!!!
+        client_requests = false;
         optimized = false;
         radius = 3;
         passes = 3;
@@ -205,6 +209,7 @@ in
       {
         blur = true;
         blur_optimized = false;
+        blur_ignore_alpha = 0.01;
         opacity = 0.95;
       }
       {
@@ -370,8 +375,8 @@ in
     )
     // lib.listToAttrs (
       lib.concatMap (n: [
-        (lib.nameValuePair "Mod+${keyFor n}" (once "workspace-switch ${n}"))
-        (lib.nameValuePair "Mod+Shift+${keyFor n}" (once "window-move-to-workspace-silent ${n}"))
+        (lib.nameValuePair "Mod+${keyFor n}" (once "workspace-switch ${n} --create"))
+        (lib.nameValuePair "Mod+Shift+${keyFor n}" (once "window-move-to-workspace-silent ${n} --create"))
       ]) numbers
     );
   };
