@@ -8,7 +8,6 @@
     ./neovim.nix
     ./starship.nix
     ./tmux.nix
-    ./vpnctl.nix
     ./yazi.nix
     ./zsh.nix
   ];
