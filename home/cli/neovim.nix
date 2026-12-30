@@ -394,10 +394,20 @@
     ];
 
     extraConfigLua = ''
-      local ok, matugen = pcall(require, 'matugen')
-      if ok and type(matugen) == "table" and matugen.setup then
-        pcall(matugen.setup)
+      local function apply_noctalia()
+        package.loaded.matugen = nil
+        local ok, matugen = pcall(require, 'matugen')
+        if ok and type(matugen) == "table" and matugen.setup then
+          matugen.setup()
+        end
       end
+
+      vim.api.nvim_create_autocmd('Signal', {
+        group = vim.api.nvim_create_augroup('NoctaliaPalette', { clear = true }),
+        pattern = 'SIGUSR1',
+        callback = vim.schedule_wrap(apply_noctalia),
+      })
+      apply_noctalia()
 
       require('neocord').setup({
         main_image = "language",

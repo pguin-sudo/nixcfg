@@ -1,33 +1,42 @@
-{
-  config,
-  pkgs,
-  ...
-}:
+{ config, pkgs, ... }:
 let
-  home = config.home.homeDirectory;
-  wallpapers = "${home}/Wallpapers";
-  wallpaper = "${wallpapers}/gruvbox/street.jpg";
+  wallpapers = "${config.home.homeDirectory}/Wallpapers";
+  wallpaper = "${wallpapers}/catppuccin/Dark forest.jpg";
+  cfg = config.xdg.configHome;
 
-  capsuleGroup = id: direction: padding: members: {
-    inherit id padding members;
-    enabled = true;
-    accordion = true;
-    accordion_direction = direction;
-    border = "outline";
-    border_width = 1.0;
-    fill = "surface_variant";
-    opacity = 0.8;
+  # Logical dimensions at scale 1.
+  outputs = {
+    HDMI-A-1 = {
+      width = 1920.0;
+      height = 1080.0;
+      boxWidth = 720.0;
+    };
+    eDP-1 = {
+      width = 1920.0;
+      height = 1200.0;
+      boxWidth = 810.0;
+    };
   };
 
+  loginBoxId = output: "lockscreen-login-box@${output}";
   loginBox =
-    output: geometry:
+    output:
+    let
+      inherit (outputs.${output}) width height boxWidth;
+      boxHeight = 196.0;
+      bottom = 24.0;
+    in
     {
       inherit output;
       type = "login_box";
-      box_height = 196.0;
-      box_width = 810.0;
+      enabled = true;
+      box_height = boxHeight;
+      box_width = boxWidth;
+      placement_width = width;
+      placement_height = height;
+      cx = width / 2.0;
+      cy = height - (boxHeight / 2.0) - bottom;
       rotation = 0.0;
-
       settings = {
         background_color = "surface_container";
         background_opacity = 0.88;
@@ -46,59 +55,43 @@ let
         show_unlock_hint = true;
         show_weather = true;
       };
-    }
-    // geometry;
+    };
 
-  lockscreenOutputs = {
-    smkb0 = {
-      cx = 960.0;
-      cy = 997.77783203125;
-      placement_height = 1200.0;
-      placement_width = 1920.0;
-    };
-    smkbtest2 = {
-      cx = 640.0;
-      cy = 598.66668701171875;
-      placement_height = 720.0;
-      placement_width = 1280.0;
-    };
-    smkbtest = {
-      cx = 960.0;
-      cy = 898.0;
-      placement_height = 1080.0;
-      placement_width = 1920.0;
-    };
-    Unknown-1 = {
-      box_width = 720.0;
-      cx = 512.0;
-      cy = 649.0;
-      placement_height = 0.0;
-      placement_width = 0.0;
-    };
-    HDMI-A-1 = {
-      box_width = 720.0;
-      cx = 960.0;
-      cy = 961.0;
-      placement_height = 1080.0;
-      placement_width = 1920.0;
-    };
-    WL-1 = {
-      cx = 939.00750732421875;
-      cy = 790.0;
-      placement_height = 972.0;
-      placement_width = 1876.0;
-    };
+  capsuleGroup = id: direction: padding: members: {
+    inherit id padding members;
+    enabled = true;
+    accordion = true;
+    accordion_direction = direction;
+    border = "outline";
+    border_width = 1.0;
+    fill = "surface_variant";
+    opacity = 0.8;
   };
 
-  lockscreenOrder = [
-    "smkb0"
-    "smkbtest2"
-    "smkbtest"
-    "Unknown-1"
-    "HDMI-A-1"
-    "WL-1"
+  groups = [
+    (capsuleGroup "audio" "end" 6.0 [
+      "volume"
+      "bluetooth"
+    ])
+    (capsuleGroup "power" "end" 6.0 [
+      "battery"
+      "brightness"
+    ])
+    (capsuleGroup "hardware" "end" 11.0 [
+      "cpu"
+      "temp"
+      "Sep"
+      "GPU"
+      "TemperatureGPU"
+      "Sep"
+      "ram"
+    ])
+    (capsuleGroup "network" "start" 6.0 [
+      "network"
+      "network_tx"
+      "network_rx"
+    ])
   ];
-  loginBoxId = output: "lockscreen-login-box@${output}";
 in
 {
   home.packages = with pkgs; [
@@ -107,13 +100,60 @@ in
     qt6Packages.qt6ct
   ];
 
-  xdg.dataFile."noctalia/plugins/pguin/vpn_switcher".source =
-    ../resources/noctalia-plugins/vpn_switcher;
-
   xdg.configFile."cava/config".text = ''
     [color]
     theme = "noctalia"
   '';
+
+  xdg.configFile."noctalia/palettes/Catppuccin Mocha.json".text = builtins.toJSON {
+    version = 2;
+    base = "Catppuccin";
+    dark = {
+      primary = "#cba6f7";
+      on_primary = "#11111b";
+      secondary = "#89b4fa";
+      on_secondary = "#11111b";
+      tertiary = "#94e2d5";
+      on_tertiary = "#11111b";
+      error = "#f38ba8";
+      on_error = "#11111b";
+      surface = "#1e1e2e";
+      on_surface = "#cdd6f4";
+      surface_container = "#313244";
+      on_surface_variant = "#bac2de";
+      outline_variant = "#585b70";
+      hover = "#45475a";
+      on_hover = "#cdd6f4";
+      terminal = {
+        background = "#1e1e2e";
+        foreground = "#cdd6f4";
+        cursor = "#f5e0dc";
+        cursor_text = "#1e1e2e";
+        selection_bg = "#585b70";
+        selection_fg = "#cdd6f4";
+        normal = {
+          black = "#45475a";
+          red = "#f38ba8";
+          green = "#a6e3a1";
+          yellow = "#f9e2af";
+          blue = "#89b4fa";
+          magenta = "#f5c2e7";
+          cyan = "#94e2d5";
+          white = "#bac2de";
+        };
+        bright = {
+          black = "#585b70";
+          red = "#f37799";
+          green = "#89d88b";
+          yellow = "#ebd391";
+          blue = "#74a8fc";
+          magenta = "#f2aede";
+          cyan = "#6bd7ca";
+          white = "#a6adc8";
+        };
+      };
+    };
+  };
 
   programs.noctalia = {
     enable = true;
@@ -122,8 +162,9 @@ in
     settings = {
       theme = {
         mode = "dark";
-        source = "builtin";
-        builtin = "Gruvbox";
+        source = "custom";
+        custom_palette = "Catppuccin Mocha";
+        builtin = "Catppuccin";
         community_palette = "Gruvbox Material";
         wallpaper_scheme = "m3-content";
 
@@ -134,26 +175,28 @@ in
             "cava"
             "gtk3"
             "gtk4"
-            "kitty"
             "qt"
             "umbriel"
           ];
 
           enable_community_templates = true;
           community_ids = [
-            "claude-code"
+            "codex"
             "zen-browser"
             "discord"
             "telegram"
             "blender"
-            "neovim"
             "obsidian"
             "zed"
             "prismlauncher"
+            "steam"
             "fastfetch"
             "obs"
+            "qbittorrent"
             "bat"
-            "tmux"
+            "eza"
+            "fzf"
+            "starship"
             "yazi"
           ];
 
@@ -161,27 +204,26 @@ in
             kitty = {
               enabled = true;
               input_path = "${config.programs.noctalia.package}/share/noctalia/assets/templates/kitty/kitty.conf";
-              output_path = "${config.xdg.configHome}/noctalia/generated/kitty-colors.conf";
-              post_hook = "pkill -USR1 kitty || true";
+              output_path = "${cfg}/noctalia/generated/kitty-colors.conf";
+              post_hook = "${pkgs.procps}/bin/pkill -USR1 -x kitty || true";
             };
             neovim = {
               enabled = true;
               input_path = "${../resources/noctalia-templates/nvim-matugen.lua}";
-              output_path = "${config.xdg.configHome}/nvim/lua/matugen.lua";
-              post_hook = "pkill -SIGUSR1 nvim || true";
+              output_path = "${cfg}/nvim/lua/matugen.lua";
+              post_hook = "${pkgs.procps}/bin/pkill -USR1 -x nvim || true";
             };
             tmux = {
               enabled = true;
               input_path = "${../resources/noctalia-templates/tmux-colors.conf}";
-              output_path = "${config.xdg.configHome}/tmux/noctalia-colors.conf";
-              post_hook = ''tmux source-file "${config.xdg.configHome}/tmux/noctalia-colors.conf" >/dev/null 2>&1 || true'';
+              output_path = "${cfg}/tmux/noctalia-colors.conf";
+              post_hook = ''${pkgs.tmux}/bin/tmux source-file "${cfg}/tmux/noctalia-colors.conf" >/dev/null 2>&1 || true'';
             };
           };
         };
       };
 
       audio.enable_sounds = false;
-
       battery.device."/org/freedesktop/UPower/devices/keyboard_dev_DA_02_F2_68_5B_C7".warning_threshold =
         30;
 
@@ -207,7 +249,6 @@ in
         enabled = [
           "radimous/prismlauncher-instances"
           "tordex/nvtop"
-          "andrewdems/vpn-manager"
         ];
         source = [
           {
@@ -220,35 +261,23 @@ in
             location = "https://github.com/noctalia-dev/community-plugins";
             name = "community";
           }
-          {
-            kind = "path";
-            location = "${config.xdg.dataHome}/noctalia/plugins/pguin";
-            name = "Local";
-          }
         ];
       };
 
-      plugin_settings."andrewdems/vpn-manager" = {
-        auto_disconnect_on_trusted = false;
-        trust_all_ethernet = false;
-      };
-
       lockscreen_widgets = {
-        enabled = false;
+        enabled = true;
         schema_version = 2;
-        widget_order = map loginBoxId lockscreenOrder;
-
+        widget_order = map loginBoxId (builtins.attrNames outputs);
         grid = {
           cell_size = 16;
           major_interval = 4;
           visible = true;
         };
-
         widget = builtins.listToAttrs (
           map (output: {
             name = loginBoxId output;
-            value = loginBox output lockscreenOutputs.${output};
-          }) lockscreenOrder
+            value = loginBox output;
+          }) (builtins.attrNames outputs)
         );
       };
 
@@ -272,7 +301,6 @@ in
         panel_overlap = 0;
         auto_hide = false;
         smart_auto_hide = false;
-
         start = [
           "control-center"
           "workspaces"
@@ -281,40 +309,9 @@ in
           "privacy"
           "media"
           "clock"
-          "widget"
         ];
-        end = [
-          "tray"
-          "group:g1"
-          "group:g4"
-          "group:g2"
-          "group:g3"
-        ];
-
-        capsule_group = [
-          (capsuleGroup "g1" "end" 6.0 [
-            "volume"
-            "bluetooth"
-          ])
-          (capsuleGroup "g2" "end" 11.0 [
-            "cpu"
-            "temp"
-            "Sep"
-            "GPU"
-            "TemperatureGPU"
-            "Sep"
-            "ram"
-          ])
-          (capsuleGroup "g3" "start" 6.0 [
-            "network"
-            "network_tx"
-            "network_rx"
-          ])
-          (capsuleGroup "g4" "end" 6.0 [
-            "battery"
-            "brightness"
-          ])
-        ];
+        end = [ "tray" ] ++ map (group: "group:${group.id}") groups;
+        capsule_group = groups;
       };
 
       widget = {
@@ -358,7 +355,6 @@ in
         };
         sysmon.stat = "gpu_usage";
         temp.show_value = false;
-        widget.type = "nightwatch75/claude-cockpit:widget";
       };
 
       shell = {
@@ -369,6 +365,7 @@ in
         polkit_agent = true;
         screenshot.annotate = true;
         umbriel_overview_type_to_launch_enabled = true;
+        umbriel_overview_close_on_launch_enabled = true;
       };
     };
   };
